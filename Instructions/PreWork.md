@@ -17,7 +17,7 @@ The following prerequisites must be completed prior to attending the Dev Camp. A
 
 - You will likely need to create a new personal Microsoft account or use your personal e-mail to sign up for this.
 
- ![M365 Developers sign up page](./imgs/M365devsignup.png)
+  * ![M365 Developers sign up page](./imgs/M365devsignup.png)
 
 - Once your sandbox is up, you ***must enable custom app uploads.*** You can enable custom app uploads in Teams Admin Center ([Edit app setup policy - Microsoft Teams admin center](https://admin.teams.microsoft.com/policies/app-setup/edit/R2xvYmFs)).
   - Navigate to **Teams Apps → Setup Policies → Global (Org-wide)** and ensure "Upload Custom Apps" is enabled.
