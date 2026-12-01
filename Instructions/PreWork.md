@@ -10,6 +10,7 @@ The following prerequisites must be completed prior to attending the Dev Camp. A
 - ***Install Teams CLI***
 - ***Install Azure CLI***
 - ***Install VS Code***
+- ***Install PowerShell***
 
 ## M365 Tenant with custom app upload enabled
 
@@ -79,6 +80,12 @@ The following prerequisites must be completed prior to attending the Dev Camp. A
   - Follow the link to install the VS Code version appropriate for your machine: [Download Visual Studio Code - Free AI Code Editor for Mac, Linux, Windows](https://code.visualstudio.com/download)
 - Test VS Code
   - Ensure you can open VS Code on your machine successfully.
+
+## Install PowerShell
+
+- Install PowerShell 7 for Windows
+  - Follow the link to install PowerShell 7 via MSI installer package: [Download PowerShell 7 via MSI Installer Package](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows?view=powershell-7.6#install-the-msi-package)
+  - Ensure you can open PowerShell on your machine succesfully. 
 
 **Resources to bring to the Dev Camp:**
 

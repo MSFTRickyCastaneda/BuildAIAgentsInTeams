@@ -1,0 +1,405 @@
+## Overview
+
+Most agentic interactions take place in a one-to-one chat. In this lab, you will create an agent that primarily works in collaborative spaces like group chats and channels in Microsoft Teams. Today you'll create an agent that achieves the following: 
+
+- Read channel conversations and summarize threads.
+- Pull live data from an external contract management system through MCP.
+- Post shared Adaptive Cards that the whole channel can update.
+- Send targeted messages to the person who took an action on an adaptive card.
+
+We'll build this agent in a real Microsoft 365 Enterprise tenant with an Azure OpenAI key. You'll leave this lab with a fully functional collaborative agent you can resuse to help create your own Teams agent. This agent was built using the Teams SDK. Teams SDK is available in Typescript, .NET, and Python. 
+
+## Lab Breakdown
+This lab is divided into 5 exercises:
+
+**Exercise 0: Build your First Agent & Connect AI Resources**
+  - Bootstrap your new agent
+  - Open your agent code
+  - Run your agent in Teams
+
+**Exercise 1: Enable Collaboration**
+   - Update RSC permissions 
+   - Add the agent to a channel
+   - Test @mentions, thread reading, and summaries
+
+**Exercise 2: Connect Tools via MCP**
+   - Integrate contract management via MCP
+
+**Exercise 3: Create Shared Checklists**
+   - Generate a five-point checklist from conversation context
+   - Post the checklist as an Adaptive Card
+   - Sync updates across channel members
+
+**Exercise 4: Send Targeted Notifications**
+   - Notify users when checklist items are updated via private targeted messages
+
+ **Exercise 5: Send HTML Widgets**
+   - Expand on the use of adaptvie cards by exploring new HTML widgets and how they are implemented
+
+<br>
+<br>
+
+# Exercise 0: Build your First Agent & Connect AI Resources
+---
+In this exercise, you will: 
+   1. Setup your M365 Enterprise tenant to accept sideloaded apps
+   2. Setup your development environment
+   3. Configure the agent to use Azure OpenAI with Microsoft Foundry
+   4. Run your agent in Teams
+
+---
+
+### Step 1: Enable Sideloading apps and agents for the Tenant
+
+>Sideloading enables users in your organization to upload custom apps for us in resources. This is required for installing apps that are not listed in the app store. 
+
+1. Open PowerShell and install the Teams module with this command: 
+```Powershell 
+Connect-MicrosoftTeams
+```
+2. One logged in, check the status of sideloading in your tenant with the following command:
+```Powershell 
+Get-CsTeamsAppSetupPolicy -Identity Global | Select-Object AllowSideLoading
+```
+> If your response is `true` you can skip the next step
+3. If the response was false, you need to enable sideloading, refer to the instructons in the pre-work to do so. You may not be able to finish the lab, sideloading may take 24-48 hours to propogate through all systems.
+
+5. Close the Terminal
+
+---
+
+### Step 2: Setup your development environment
+
+> The `.env` file contains all of the variables your agent needs to connect to AI resources, as well as connect to Teams services to facilitate conversations. These files are typically hidden to prevent leaking API keys and other secrets.
+
+1. In this GitHub repo there is a folder named "Source" copy all of the contents from source to your local machine, you'll use this folder to create your agent so put it somwhere you can refer back to it later. 
+2. Open Visual Studio Code
+3. In the top left corner click "File" then "Open Folder"
+4. Select the folde where you downloaded the Source folder, this should open a new window.
+> You can close the old Visual Studio Code window now. 
+
+---
+
+### Step 3: Configure the agent to use Azure OpenAI with Microsoft Foundry
+> Microsoft Foundry & Azure OpenAI are acting as the LLM provider for your agent. When users make requests to your agent, the requests are routed to this LLM provider for processing and response.
+1. Locate the `.env` file in the Source folder and open it. 
+2. Fill the 3 fields with your Azure OpenAI Key, URI, and Deployment name from the prework.
+>    Example <br>
+>   AZURE_OPENAI_API_KEY  =  5kiBiDOuzD....sws7&X <br>
+>   AZURE_OPENAI_ENDPOINT =  https://domain.openai.azure.com/openai/v1<br>
+>   AZURE_OPENAI_DEPLOYMENT = ExampleDeploymnetName
+3. Save the .env file before proceeding
+
+---
+
+### Step 4: Bootstrap your agent.
+
+4. Open a Terminal window in Visual Studio Code by selecting `New Terminal` from the `Terminal` section of the navigation menu at the top of Visual Studio Code. 
+>  The agent has been pre-written for you, we will dive into implementation throughout the lab exercises. 
+5. Use the following command to open the Teams CLI: 
+```Powershell
+teams login
+```
+>  Login with your Microsoft 365 test tenant account. 
+6. Create a new app with the command: 
+```powershell
+teams app
+```
+7. Select `Create app`
+8. Name your app "Zava Desk Agent"
+9. In the "How should Teams deliver messages to your app" section select `Sockets`
+
+    > Socket mode is a new way to connect your agent to Teams services without needing a public endpoint or DevTunnel. It is recommneded for development use only
+
+10. In the "Path to redentials file" click Enter, do not enter a .env file path. 
+11. Click enter again to bypass the apps description etc, we can change this later on.
+12. Enter `Y` and click enter again, this should begin the process of spinning up your agent. 
+13. Once the process is complete, you should be given a set of credentials, example below: 
+
+    > CLIENT_ID=00eff654f0b9-<br>
+    > CLIENT_SECRET=T0AaPr7q2xzzE6_xq<br>
+    > TENANT_ID=e7-4914-b33c-698<br>
+
+7. Copy the entire credential block, this includes the Client_ID, Client_Secret, and Tenent_ID. 
+8. In VSCode, open your .env file and replace the Client_ID, Client_Secret, and Tenant_ID block with the block you copied from Teams CLI
+9. Save the file 
+10. In the VSCode terminal run your agent with the following command: 
+```Powershell
+npm run dev
+```
+11. Once you see a `Socket Ready` message in the Terminal you agent is running, in the next step we'll sideload it into Teams.
+
+### Step 5: Sideload your agent and testing in Teams
+
+1. In the terminal you have open with Teams CLI, you should see a link labeled "Install in Teams", copy this link
+2. Open a new edge browser and navigate to `teams.microsoft.com` login with your test tenent
+3. Once Teams is loaded, paste the link and click Enter
+4. You should be met with an Install dialog for your agent, install it and it should open. 
+5. Test your agent by sending a message like `hello` or  `what can you do?`
+---
+### Step 6: Cleanup
+1. Terminate your agent by pressing `ctrl + C` on your keyboard while in the Terminal.
+2. Keep Edge open with your test tenant acount logged in.
+3. Keep VSCode open
+4. Close any other open windows
+<br>
+<br>
+
+# Exercise 1: Enable Collaboration
+---
+
+In this exercise you will: </br>
+   1. Create mock data in your M365 Enterprise tenant
+   2. Update RSC permissions for your agent
+   3. Add your agent to a channel & run your agent
+   4. Enable @mentions, thread reading, and summaries
+   5. Test external data fetching
+   6. Cleanup your envrionment
+   
+---
+
+### Step 1: Create mock data in your M365 Enterprise tenant
+
+1. [] To test collaborative agents, we need conversations involving multiple users.
+2. [] The script below, will create mock conversations and a Teams channel that will be used in later steps.
+3. [] Open a new terminal from the **Start Menu**.
+4. [] Run the following PowerShell script:
+```Powershell 
+.\helper_scripts\Create-TeamConversation.ps1
+```
+5. When prompted for details, login with your M365 test tenant account
+6. Wait for the script to finish running, you'll see a success message once it is complete. 
+---
+
+### Step 2: Update RSC permissions for your agent
+> In this step, adding RSC permissions to your agent allows it to view and interact with messages in Channels. By default, agents can only see messages where the agent has been @mentioned, RSC helps expand that to allow the agent to see all messages in a channel without granting access to every message in your organization.
+
+1. In VSCode terminal launch the Teams CLI by running:
+```powershell
+teams app
+``````
+3. Navigate to **Select App**.
+4. Select `Zava-Help-Desk`
+5. Navigate to **Permissions (RSC)**. You can use ↑↓ navigate • ⏎ select
+6. Select **Edit Team Permissions**.
+7. Add the following permissions (See the below hint on how to add these easily) :
+    - `ChannelMember.ReadWrite.Group`
+   - `ChannelMessage.Read.Group`
+   - `ChannelMessage.Send.Group`
+> The permissions are in the 9th, 10th, and 11th positions. Press 9 to jump to the 9th position, then select that permission (using space) and the next two. Use ↑ / ↓ to navigate, Space to select each permission, and Enter to submit once all three permissions are selected.
+8. Apply the RSC permissions, by entering *Y*.
+
+---
+### Step 3: Add your agent to a channel & run your agent
+> This step may seem repetitive, everytime you change permissions on your agent, it needs to be restarted and reinstalled to grant the new permissions. 
+
+1. Navigate **Back** > select **Get App Details**.
+2. Select > **Install in Teams** > **Use the web app instead**.
+3. Install the app in the **Ignite Demo Team**.
+4. Minimize Edge and open **VS Code**
+5. In the Terminal, start the server by running
+```powershell
+npm run dev
+```
+6. Wait a ~1 min until the terminal displays
+
+   `socket ready`
+---
+
+### Step 4: Enable @mentions, thread reading, and summaries.
+
+1. Go back to Edge and open the **Ignite Team**, which already contains conversation threads.
+2. Navigate to the top of the messages.
+3. Start by @mentioning the agent in a Teams thread.
+4. In the thread titled *"Can we review the contract....."*, ask the agent to summarize the conversation and provide the next steps. Use the following prompt (press Send after typing the prompt):
+``` text
+Can you summarize this thread and give the next steps?
+```
+5. The agent should acknowledge the message by replying with an emoji.
+6. Once processing is complete, the agent will reply with a summary of the conversation.
+---
+
+### Step 6: Cleanup
+
+1. [] After completing the tests, perform the following cleanup steps:
+   - Close the terminal window running the Teams CLI.
+   - Close the terminal window runnng the Helper Conversation Script.
+   - In VS Code, stop the locally running agent process by pressing **Ctrl + C** in the terminal.
+   - **Do not close the Dev Tunnel terminal.** Keep it running for the remainder of the lab.
+
+<br>
+<br>
+
+# Exercise 3: Connect the Agent to External Tools
+
+In this exercise, you will connect the agent to an MCP server to interact with the Contract Management System.
+
+---
+
+### Step 1: Explore the Contract Management System
+> Zava Contract Services is an MCP server running locally on your machine. Outside of this lab, you would use a public MCP server or one you create and host yourself to enable the use of available MCP tools.
+
+1.  Open the **Start Menu** and launch **Zava Contract Services**.
+2. Open a browser and navigate to 
+```text
+localhost:3000
+```
+3. Explore the UI of Contract Management application, make sure you can see the list of contracts.
+---
+
+### Step 2: Connect the MCP Server to the Agent
+> In this step, the connection to the MCP server has been written for you (lines 20 & 21), uncommenting the code allows the agent to run the connection now that you have started the server in Step #1 above. 
+
+1. Open the agent codebase in VS Code.
+2. Open the `index.ts` file.
+3. Uncomment lines 20 and 21 to connect the MCP server to the application.
+4. Save the file (use CTRL + S).
+5. Start the server by running the following command in the terminal:
+```powershell
+npm run dev
+```
+6. Wait a ~1 min until the terminal displays
+
+`socket ready`
+
+---
+
+### Step 3: Fetch Contracts from an External Source
+> In this step, we are explicitly telling our agent to use the MCP tools available to it, this helps us ensure consistentcy in the lab envrionemnt. Outside of this lab, your agent will reason over request and decide whether using MCP tools makes sense in those cases. 
+
+1. Return to the same thread from the previous exercise, where the agent was unable to fetch the contract details.
+2. Ask the agent to fetch the details again using the prompt shown below.
+
+   ```text
+   try again and fetch net-60 details, retry the tool call
+   ```
+> Make sure to @mention the agent and select its name from the suggestions before submitting the prompt.
+3. This time, the agent should be able to fetch the contract details from the contract management system.
+---
+
+### Step 4: Create New Contracts
+
+1. Look for thread in the channel, created by **Alex Wilber**.
+2. Ask the agent by @ mentioning, to create a new contract item using the following prompt:
+
+   ```text 
+   Can you create a new contract item for this request and update here?
+   ```
+3. The agent should create a new item and respond in the thread.
+4. Open the UI in a separate tab to verify that the item was created successfully. Open 
+```http
+localhost:3000
+```
+<br>
+<br>
+
+
+# Exercise 4: Generate Interactive Adaptive Cards
+
+In this exercise, you will enhance the agent to generate interactive Adaptive Cards in Microsoft Teams. When you @mention the agent and ask it to create a card, it will render an interactive card that users can interact with and update dynamically.
+
+The Card will contain 5 action Items based on the Thread context, and users will be able to update the card realtime
+
+---
+
+### Step 1: Test Interactive Adaptive Cards
+
+> In this step, we'll use different accounts so you can see how adaptive cards can be utilized by users across your organization. 
+
+1. Find the thread in the channel created by **Megan Bowen**.
+2. @mention the agent and enter exactly `card`
+3. The agent should respond with an interactive Adaptive Card.
+4. Interact with the generated card by clicking the buttons. The card should update to mark the selected items as **Done**.
+
+---
+
+### Step 2: Explore Adaptive Card Rendering logic
+
+1. Open the agent codebase in VS Code and navigate to `statusTrackerCard`, where the Adaptive Card rendering logic is already implemented. Review the files in this folder to understand how the functionality is organized and identify the components involved in preparing and displaying the card.
+2. Open `eventHandler.ts` and look around line 62 for the logic that handles the `card` prompt. Examine how the incoming message is checked and follow the function call that routes the request to the status tracker flow.
+3. Open `trackerOrchestrator.ts` and review the functions invoked by the event handler. Follow their execution order to understand how the orchestrator coordinates the flow and passes information to the card rendering components.
+4. Follow the relevant calls into the rendering logic inside `statusTrackerCard`. Explore how the card's layout, content, and displayed values are assembled, then trace how the completed card is returned or sent to the conversation.
+
+<br>
+<br>
+
+
+# Exercise 6: Send Targeted Messages from Adaptive Card Interactions
+
+In this exercise, you will enhance the agent to send targeted messages when a user interacts with an Adaptive Card in Microsoft Teams. The response should be visible only to the user who performed the action, without notifying other participants in the conversation.
+
+---
+
+### Step 1: Explore the Targeted Messaging Logic
+
+1. In VS Code, stop the running server by pressing **Ctrl + C** in the terminal.
+2. Open `src\statusTrackerCard\statusTrackerCard.ts` and uncomment **line 85**.
+3. The implementation for targeted messaging is already available in `src\targetedMessage\sendActionRecordedMessage.ts`.
+4. Start the server by running the following command in the terminal:
+```powershell
+npm run dev
+```
+5. Wait approximately one minute for the terminal to display:
+`socket ready`
+---
+
+### Step 2: Test Targeted Messages
+
+1. Interact with the card again.
+2. After the interaction, a targeted message should be posted. This message should be visible only to the user who interacted with the card.
+---
+
+<br>
+<br>
+
+# Exercise 6: HTML Widgets
+
+## Conclusion and Key Takeaways
+
+Congratulations! You've succesfully completed Lab 651: Build AI Agents in Teams. :tada:
+
+In this lab you accomplished the following: 
+
+- Built a **Microsoft Teams agent** that evolved from a local prototype into a collaborative teammate capable of working directly within Teams conversations.
+
+- Configured an **Azure OpenAI** LLM resource on **Microsoft Foundry** and integrated the resource into your agnet. 
+
+- Used the **Teams CLI** and **Dev Tunnel** to create, configure, sideload, and test the agent in Microsoft Teams.
+
+- Used **Socket Mode** to connect your agent to Teams during development.
+
+- Enabled collaboration through **Resource-Specific Consent (RSC)** permissions, allowing the agent to participate in channels, read conversation threads, respond to @mentions, and generate contextual summaries and next steps.
+
+- Connected the agent to an external **Contract Management System using MCP**, enabling it to retrieve contract information and create new contract records from natural-language requests.
+
+- Implemented **Adaptive Cards** that transform conversation context into a shared five-item checklist that multiple channel members can interact with and update in real time.
+
+- Explored how Adaptive Card events are orchestrated, rendered, and synchronized across users.
+
+- Added **targeted messaging**, enabling the agent to acknowledge individual users' card interactions privately without notifying other channel members.
+
+Today's lab gives you hands on experience building collabroative agents while giving you a resuable base agent you can customize to meet your business needs. 
+
+
+============================================================================
+
+## Troubleshooting
+
+### In Case Azure AI Foundry Setup Fails
+1. If the Azure AI Foundry setup fails, you will see a screen pre-filled with default values.
+2. Click **Create** and ensure the **Set up recommended...** toggle is **OFF**.
+!IMAGE[qur9oqte.jpg](instructions361584/qur9oqte.jpg)
+
+
+### In case devtunnel is stopped
+1. Run the devtunnel again on the same white terminal window
+2. +++wt --focus --size 100,30 new-tab --colorScheme "Tango Light" powershell -NoExit -Command "devtunnel host -p 3978 --allow-anonymous"; exit;+++
+3. Get the new terminal endpoint, (Connect via browser url)
+4. Goto Teams CLI
+5. +++teams app+++
+6. Select App > Select Zava-Help-Desk
+7. Update App > Endpoint > Enter the new tunnel endpoint with /api/messages
+8. Example: https://DOMAIN.asse.devtunnels.ms/api/messages
+9. On Cli > Navigate Back
+10. Get app details
+11. Install in Teams
