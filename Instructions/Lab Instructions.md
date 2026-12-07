@@ -107,7 +107,16 @@ Get-CsTeamsAppSetupPolicy -Identity Global | Select-Object AllowSideLoading
 ```Powershell
 teams login
 ```
->  Login with your Microsoft 365 test tenant account. 
+>  Login with your Microsoft 365 test tenant account.
+
+> You'll also need to login to Azure CLI, Teams CLI uses parts of Azure CLI to complete the bootstrap process.
+6. Run the command 
+```powershell
+az login --allow-no-subscriptions
+```
+7. Login with the same Microsoft 365 test tenant account you've been using so far
+8. Azure CLI should return a list of subscriptions in your tenant, you'll need to select one or if you are using a test tenant account you can just press `Enter`
+
 6. Create a new app with the command: 
 ```powershell
 teams app
@@ -129,26 +138,25 @@ teams app
 
 7. Copy the entire credential block, this includes the Client_ID, Client_Secret, and Tenent_ID. 
 8. In VSCode, open your .env file and replace the Client_ID, Client_Secret, and Tenant_ID block with the block you copied from Teams CLI
-9. Save the file 
+9. Save the file
+17. In the terminal select `Done` then `Exit` in the Teams CLI 
 10. In the VSCode terminal run your agent with the following command: 
 ```Powershell
 npm run dev
 ```
-11. Once you see a `Socket Ready` message in the Terminal you agent is running, in the next step we'll sideload it into Teams.
+11. Once you see a `Socket Mode Ready` message in the Terminal you agent is running, in the next step we'll sideload it into Teams.
 ---
 ### Step 5: Sideload your agent and testing in Teams
 
 1. In the terminal you have open with Teams CLI, you should see a link labeled "Install in Teams", copy this link
 2. Open a new edge browser and navigate to `teams.microsoft.com` login with your test tenent
 3. Once Teams is loaded, paste the link and click Enter
-4. You should be met with an Install dialog for your agent, install it and it should open. 
+4. You should be met with an install dialog for your agent, click `add` and then click `open`. 
 5. Test your agent by sending a message like `hello` or  `what can you do?`
 ---
 ### Step 6: Cleanup
 1. Terminate your agent by pressing `ctrl + C` on your keyboard while in the Terminal.
-2. Keep Edge open with your test tenant acount logged in.
-3. Keep VSCode open
-4. Close any other open windows
+2. Close any other open windows
 ---
 <br>
 <br>
@@ -169,7 +177,7 @@ In this exercise you will: </br>
 
 1. To test collaborative agents, we need conversations involving multiple users.
 2. The script below, will create mock conversations and a Teams channel that will be used in later steps.
-3. Open a new terminal from the **Start Menu**.+
+3. Open a new terminal from the **Start Menu**.
 4. Ensure you are in the folder named `BuildAiAgentsInTeams-main`
 4. Run the following PowerShell script:
 ```Powershell 
@@ -213,7 +221,7 @@ npm run dev
 ```
 6. Wait a ~1 min until the terminal displays
 
-   `socket ready`
+   `Socket Mode Ready`
 ---
 
 ### Step 4: Enable @mentions, thread reading, and summaries.
