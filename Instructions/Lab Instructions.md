@@ -368,7 +368,7 @@ npm run dev
 
 ## Conclusion and Key Takeaways
 
-Congratulations! You've succesfully completed Lab 651: Build AI Agents in Teams. :tada:
+Congratulations! You've succesfully completed the lab!
 
 In this lab you accomplished the following: 
 
@@ -376,7 +376,7 @@ In this lab you accomplished the following:
 
 - Configured an **Azure OpenAI** LLM resource on **Microsoft Foundry** and integrated the resource into your agnet. 
 
-- Used the **Teams CLI** and **Dev Tunnel** to create, configure, sideload, and test the agent in Microsoft Teams.
+- Used the **Teams CLI** to create, configure, sideload, and test the agent in Microsoft Teams.
 
 - Used **Socket Mode** to connect your agent to Teams during development.
 
@@ -392,26 +392,3 @@ In this lab you accomplished the following:
 
 Today's lab gives you hands on experience building collabroative agents while giving you a resuable base agent you can customize to meet your business needs. 
 
-
-============================================================================
-
-## Troubleshooting
-
-### In Case Azure AI Foundry Setup Fails
-1. If the Azure AI Foundry setup fails, you will see a screen pre-filled with default values.
-2. Click **Create** and ensure the **Set up recommended...** toggle is **OFF**.
-!IMAGE[qur9oqte.jpg](instructions361584/qur9oqte.jpg)
-
-
-### In case devtunnel is stopped
-1. Run the devtunnel again on the same white terminal window
-2. +++wt --focus --size 100,30 new-tab --colorScheme "Tango Light" powershell -NoExit -Command "devtunnel host -p 3978 --allow-anonymous"; exit;+++
-3. Get the new terminal endpoint, (Connect via browser url)
-4. Goto Teams CLI
-5. +++teams app+++
-6. Select App > Select Zava-Help-Desk
-7. Update App > Endpoint > Enter the new tunnel endpoint with /api/messages
-8. Example: https://DOMAIN.asse.devtunnels.ms/api/messages
-9. On Cli > Navigate Back
-10. Get app details
-11. Install in Teams
