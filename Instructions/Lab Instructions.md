@@ -10,25 +10,29 @@ Most agentic interactions take place in a one-to-one chat. In this lab, you will
 We'll build this agent in a real Microsoft 365 Enterprise tenant with an Azure OpenAI key. You'll leave this lab with a fully functional collaborative agent you can resuse to help create your own Teams agent. This agent was built using the Teams SDK. Teams SDK is available in Typescript, .NET, and Python. 
 
 ## Lab Breakdown
-This lab is divided into 5 exercises:
+This lab is divided into 6 exercises:
 
 **Exercise 0: Build and run your first agent**
-  - Bootstrap your new agent
-  - Open your agent code
-  - Run your agent in Teams
+   - Setup your M365 Enterprise tenant to accept sideloaded apps
+   - Setup your development environment
+   - Configure the agent to use Azure OpenAI with Microsoft Foundry
+   - Bootstrap your agent with Teams CLI
+   - Run your agent in Teams
 
 **Exercise 1: Enable Collaboration**
-   - Update RSC permissions 
-   - Add the agent to a channel
-   - Test @mentions, thread reading, and summaries
+   - Create mock data in your M365 Enterprise tenant
+   - Update RSC permissions for your agent
+   - Add your agent to a channel & run your agent
+   - Enable @mentions, thread reading, and summaries
+   - Test external data fetching
+   - Cleanup your envrionment
 
 **Exercise 2: Connect Tools via MCP**
-   - Integrate contract management via MCP
+   - Connect the agent to an MCP server to interact with a Contract Management System.
+
 
 **Exercise 3: Create Shared Checklists**
-   - Generate a five-point checklist from conversation context
-   - Post the checklist as an Adaptive Card
-   - Sync updates across channel members
+   - Enhance your agent to generate interactive Adaptive Cards in Microsoft Teams.
 
 **Exercise 4: Send Targeted Notifications**
    - Notify users when checklist items are updated via private targeted messages
@@ -73,18 +77,20 @@ Get-CsTeamsAppSetupPolicy -Identity Global | Select-Object AllowSideLoading
 
 > The `.env` file contains all of the variables your agent needs to connect to AI resources and to the Agent Communication Service (ACS) to facilitate conversations. These files are typically hidden to prevent leaking API keys and other secrets.
 
-1. In this GitHub repo there is a folder named "Source" copy all of the contents from source to your local machine, you'll use this folder to create your agent so put it somwhere you can refer back to it later. 
+1. In this GitHub repo download the entire repo, save it to your PC, and extract it. You'll need to access this folder often, so try to keep it in a place where you can easily navigate to it via PowerShell. 
 2. Open Visual Studio Code
 3. In the top left corner click "File" then "Open Folder"
-4. Select the folder where you downloaded the Source folder, this should open a new window.
+4. Find the folder you just extracted, it should be named  `BuildAIAgentsInTeams - main` 
+5. In that folder, select `Zava Help Desk` and click `Select Folder`. This should open a new window of VSCode.
 > You can close the old Visual Studio Code window now. 
 
 ---
 
 ### Step 3: Configure the agent to use Azure OpenAI with Microsoft Foundry
 > Microsoft Foundry & Azure OpenAI are acting as the LLM provider for your agent. When users make requests to your agent, the requests are routed to this LLM provider for processing and response.
-1. Locate the `.env` file in the Source folder and open it. 
-2. Fill the 3 fields with your Azure OpenAI Key, URI, and Deployment name from the prework.
+1. Locate the `.env.example` file in the `Zava Help Desk` folder and open it. 
+2. Right click on the file `.env.example` and rename it to `.env`
+3. Fill the 3 fields with your Azure OpenAI Key, URI, and Deployment name from the prework.
 >    Example <br>
 >   AZURE_OPENAI_API_KEY  =  5kiBiDOuzD....sws7&X <br>
 >   AZURE_OPENAI_ENDPOINT =  https://domain.openai.azure.com/openai/v1<br>
@@ -95,7 +101,7 @@ Get-CsTeamsAppSetupPolicy -Identity Global | Select-Object AllowSideLoading
 
 ### Step 4: Bootstrap your agent.
 
-4. Open a Terminal window in Visual Studio Code by selecting `New Terminal` from the `Terminal` section of the navigation menu at the top of Visual Studio Code. 
+4. Open a Terminal window in Visual Studio Code by selecting `New Terminal` from the `Terminal` section of the navigation menu at the top of Visual Studio Code. Ensure your terminal is pointed to the folder named `Zava Help Desk`
 >  The agent has been pre-written for you, we will dive into implementation throughout the lab exercises. 
 5. Use the following command to open the Teams CLI: 
 ```Powershell
@@ -163,7 +169,8 @@ In this exercise you will: </br>
 
 1. To test collaborative agents, we need conversations involving multiple users.
 2. The script below, will create mock conversations and a Teams channel that will be used in later steps.
-3. Open a new terminal from the **Start Menu**.
+3. Open a new terminal from the **Start Menu**.+
+4. Ensure you are in the folder named `BuildAiAgentsInTeams-main`
 4. Run the following PowerShell script:
 ```Powershell 
 .\helper_scripts\Create-TeamConversation.ps1
@@ -232,7 +239,7 @@ Can you summarize this thread and give the next steps?
 <br>
 <br>
 
-# [Day 2] Exercise 3: Connect the Agent to External Tools
+# [Day 2] Exercise 2: Connect the Agent to External Tools
 
 In this exercise, you will connect the agent to an MCP server to interact with the Contract Management System.
 
