@@ -1,6 +1,6 @@
 ## Overview
 
-Most agentic interactions take place in a one-to-one chat. In this lab, you will create an agent that primarily works in collaborative spaces like group chats and channels in Microsoft Teams. Today you'll create an agent that achieves the following: 
+Most agentic interactions take place in a one-to-one chat. In this lab, you will create an agent that primarily works in collaborative spaces like group chats and channels in Microsoft Teams. Throughout this lab, you'll create an agent that achieves the following: 
 
 - Read channel conversations and summarize threads.
 - Pull live data from an external contract management system through MCP.
@@ -55,7 +55,7 @@ In this exercise, you will:
 
 ### Step 1: Enable Sideloading apps and agents for the Tenant
 
->Sideloading enables users in your organization to upload custom apps for us in resources. This is required for installing apps that are not listed in the app store. 
+>Sideloading enables users in your organization to upload custom apps for use in resources. This is required for installing apps that are not listed in the store. 
 
 1. Open PowerShell and install the Teams module with this command,
 ```PowerShell
@@ -70,9 +70,9 @@ Connect-MicrosoftTeams
 Get-CsTeamsAppSetupPolicy -Identity Global | Select-Object AllowSideLoading
 ```
 > If your response is `true` you can skip ahead to Step #2
-3. If the response was false, you need to enable sideloading, refer to the [instructons in the pre-work](PreWork.md) to do so. You may not be able to finish the lab, sideloading may take 24-48 hours to propogate through all systems.
+3. If the response was false, you need to enable sideloading, refer to the [instructons in the pre-work](PreWork.md) to do so. You may not be able to finish this portion of the lab today, sideloading may take up to 24-48 hours to propogate through all systems.
 
-5. Close the Terminal
+5. Close the PowerShell window
 
 ---
 
@@ -92,7 +92,7 @@ Get-CsTeamsAppSetupPolicy -Identity Global | Select-Object AllowSideLoading
 
 ### Step 3: Configure the agent to use Azure OpenAI with Microsoft Foundry
 > Microsoft Foundry & Azure OpenAI are acting as the LLM provider for your agent. When users make requests to your agent, the requests are routed to this LLM provider for processing and response.
-1. Locate the `.env.example` file in the `Zava Help Desk` folder and open it. 
+1. Locate the `.env.example` file and open it. 
 2. Right click on the file `.env.example` and rename it to `.env`
 3. Fill the 3 fields with your Azure OpenAI Key, URI, and Deployment name from the prework.
 >    **Example** <br>
