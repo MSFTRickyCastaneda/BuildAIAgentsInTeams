@@ -59,7 +59,7 @@ In this exercise, you will:
 
 1. Open PowerShell and install the Teams module with this command,
 ```PowerShell
-Install-Moddule -Name MicrosoftTeams -Force -AllowClobber -Scope CurrentUser
+Install-Module -Name MicrosoftTeams -Force -AllowClobber -Scope CurrentUser
 ```
 2. Login with the test tenant resource you setup in the pre-work: 
 ```Powershell 
@@ -112,7 +112,7 @@ Get-CsTeamsAppSetupPolicy -Identity Global | Select-Object AllowSideLoading
 teams login
 ```
 >  Login with your Microsoft 365 test tenant account. You'll also need to login to Azure CLI, Teams CLI uses parts of Azure CLI to complete the bootstrap process.
-6. Run the command 
+6. Use the following command to login to the Azure CLI: 
 ```powershell
 az login --allow-no-subscriptions
 ```
