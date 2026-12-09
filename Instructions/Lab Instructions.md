@@ -65,12 +65,12 @@ Install-Module -Name MicrosoftTeams -Force -AllowClobber -Scope CurrentUser
 ```Powershell 
 Connect-MicrosoftTeams
 ```
-2. One logged in, check the status of sideloading in your tenant with the following command:
+3. One logged in, check the status of sideloading in your tenant with the following command:
 ```Powershell 
 Get-CsTeamsAppSetupPolicy -Identity Global | Select-Object AllowSideLoading
 ```
 > If your response is `true` you can skip ahead to Step #2
-3. If the response was false, you need to enable sideloading, refer to the [instructons in the pre-work](PreWork.md) to do so. You may not be able to finish this portion of the lab today, sideloading may take up to 24-48 hours to propogate through all systems.
+4. If the response was false, you need to enable sideloading, refer to the [instructons in the pre-work](PreWork.md) to do so. You may not be able to finish this portion of the lab today, sideloading may take up to 24-48 hours to propogate through all systems.
 
 5. Close the PowerShell window
 
@@ -99,25 +99,25 @@ Get-CsTeamsAppSetupPolicy -Identity Global | Select-Object AllowSideLoading
 >   AZURE_OPENAI_API_KEY  =  5kiBiDOuzD....sws7&X <br>
 >   AZURE_OPENAI_ENDPOINT =  https://domain.openai.azure.com/openai/v1<br>
 >   AZURE_OPENAI_DEPLOYMENT = ExampleDeploymentName
-3. Save the .env file before proceeding
+4. Save the .env file before proceeding
 
 ---
 
 ### Step 4: Bootstrap your agent.
 
-4. Open a Terminal window in Visual Studio Code by selecting `New Terminal` from the `Terminal` section of the navigation menu at the top of Visual Studio Code. Ensure your terminal is pointed to the folder named `Zava Help Desk`
+1. Open a Terminal window in Visual Studio Code by selecting `New Terminal` from the `Terminal` section of the navigation menu at the top of Visual Studio Code. Ensure your terminal is pointed to the folder named `Zava Help Desk`
 >  The agent has been pre-written for you, we will dive into implementation throughout the lab exercises. 
-5. Use the following command to open the Teams CLI: 
+2. Use the following command to open the Teams CLI: 
 ```Powershell
 teams login
 ```
 >  Login with your Microsoft 365 test tenant account. You'll also need to login to Azure CLI, Teams CLI uses parts of Azure CLI to complete the bootstrap process.
-6. Use the following command to login to the Azure CLI: 
+3. Use the following command to login to the Azure CLI: 
 ```powershell
 az login --allow-no-subscriptions
 ```
-7. Login with the same Microsoft 365 test tenant account you've been using so far
-8. Azure CLI should return a list of subscriptions in your tenant, you'll need to select one or if you are using a test tenant account you can just press **Enter**
+4. Login with the same Microsoft 365 test tenant account you've been using so far
+5. Azure CLI should return a list of subscriptions in your tenant, you'll need to select one or if you are using a test tenant account you can just press **Enter**
 
 6. Create a new app with the command: 
 ```powershell
@@ -138,15 +138,19 @@ teams app
     > CLIENT_SECRET=T0AaPr7q2xzzE6_xq...<br>
     > TENANT_ID=e7-4914-b33c-698...<br>
 
-7. Copy the entire credential block, this includes the **Client_ID**, **Client_Secret**, and **Tenent_ID**. 
-8. Open your `.env` file and replace the **Client_ID**, **Client_Secret**, and **Tenant_ID** block with the block you copied from Teams CLI
-9. Save the file
+14. Copy the entire credential block, this includes the **Client_ID**, **Client_Secret**, and **Tenent_ID**. 
+15. Open your `.env` file and replace the **Client_ID**, **Client_Secret**, and **Tenant_ID** block with the block you copied from Teams CLI
+16. Save the file
 17. In the terminal select **Done** then **Exit** in the Teams CLI 
-10. In the VSCode terminal run your agent with the following command: 
+18. In the VSCode terminal, install the node packages for your agent with the following command: 
+```PowerShell
+npm install
+```
+19. In the VSCode terminal run your agent with the following command: 
 ```Powershell
 npm run dev
 ```
-11. Once you see a `Socket Mode Ready` message in the Terminal you agent is running, in the next step we'll sideload it into Teams.
+20. Once you see a `Socket Mode Ready` message in the Terminal you agent is running, in the next step we'll sideload it into Teams.
 ---
 ### Step 5: Sideload your agent and testing in Teams
 
