@@ -1,7 +1,7 @@
 {
   "team": {
-    "displayName": "Ignite Demo Team",
-    "description": "Slack conversation migration proof of concept"
+    "displayName": "Teams Developer Bootcamp Demo Team",
+    "description": "A demo team for The Teams Developer Bootcamp exercises with mock data"
   },
   "users": [
     {
