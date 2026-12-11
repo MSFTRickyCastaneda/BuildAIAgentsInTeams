@@ -343,11 +343,20 @@ The Card will contain 5 action Items based on the Thread context, and users will
 ---
 
 ### Step 1: Test Interactive Adaptive Cards
-
-1. Find the thread in the channel created by **Megan Bowen**.
-2. @mention the agent and enter exactly `card`
-3. The agent should respond with an interactive Adaptive Card.
-4. Interact with the generated card by clicking the buttons. The card should update to mark the selected items as **Done**.
+1. Open VSCode and a new terminal within VSCode, ensure you are in the Zava Help Desk folder.
+2. Run your agent with the command: 
+```PowerShell
+npm run dev
+```
+3. In **Edge** navigate to 
+```PowerShell
+teams.microsoft.com
+```
+4. Navigate to the test team we created with mock data
+5. Find the thread in the channel created by **Megan Bowen**.
+6. @mention the agent and enter exactly `card`
+7. The agent should respond with an interactive Adaptive Card.
+8. Interact with the generated card by clicking the buttons. The card should update to mark the selected items as **Done**.
 
 ---
 
